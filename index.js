@@ -4,9 +4,12 @@ dns.setServers(["8.8.8.8", "8.8.4.4"]);
 
 const express = require("express");
 const { MongoClient, ServerApiVersion } = require('mongodb');
+const cors= require("cors");
 const dotenv = require("dotenv");
 dotenv.config();
 const app = express();
+app.use(cors());
+app.use(express.json());
 const fs = require("fs");
 const path = require("path");
 const uri = process.env.MONGODB_URI;
@@ -26,7 +29,12 @@ async function run() {
     const database = client.db("drivly");
     const carsCollection = database.collection("cars");
     
-
+    app.post('/car', async (req, res) => {
+      const car = req.body;
+      const result = await carsCollection.insertOne(car);
+      console.log("Car Data", car);
+      res.send(result);
+    });
 
     await client.db("admin").command({ ping: 1 });
     console.log("Pinged your deployment. You successfully connected to MongoDB!");
