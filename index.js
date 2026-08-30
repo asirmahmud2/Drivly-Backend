@@ -28,6 +28,7 @@ async function run() {
     await client.connect();
     const database = client.db("drivly");
     const carsCollection = database.collection("cars");
+    const bookingCollection = database.collection("bookings");
 
     app.post('/car', async (req, res) => {
       const car = req.body;
@@ -50,13 +51,26 @@ async function run() {
     app.patch('/cars/:id', async (req, res) => {
       const { id } = req.params;
       const updatedData = req.body;
-      console.log(updatedData);
+      // console.log(updatedData);
       const result = await carsCollection.updateOne(
         { _id: new ObjectId(id) },
         { $set: updatedData }
       );
       res.json(result);
     });
+
+    app.delete('/cars/:id', async(req,res)=>{
+      const { id } = req.params;
+      const result = await carsCollection.deleteOne({_id: new ObjectId(id)});
+      res.json(result);
+    })
+
+    app.post('/booking',async(req,res)=>{
+      const bookingData = req.body;
+      const result = await bookingCollection.insertOne(bookingData);
+
+      res.json(result);
+    })
 
 
 
