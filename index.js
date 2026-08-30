@@ -29,6 +29,7 @@ async function run() {
     const database = client.db("drivly");
     const carsCollection = database.collection("cars");
     const bookingCollection = database.collection("bookings");
+    const addCarsCollection = database.collection("AddCar");
 
     app.post('/car', async (req, res) => {
       const car = req.body;
@@ -78,13 +79,36 @@ async function run() {
       );
       res.json(result);
     });
-
+    
     app.get('/booking/:userID', async (req, res) => {
       const { userID } = req.params;
       const result = await bookingCollection.find({ user_id: userID }).toArray();  // whats on mongo db: what i am using here (mongo:here)
       res.json(result);
     })
+    
+    app.post("/add-car", async (req, res) => {
+      const addCar = req.body;
+      const result = await addCarsCollection.insertOne(addCar);
+      
+      res.json(result);
+    });
 
+    app.get('/add-car/:userID', async (req, res) => {
+      const { userID } = req.params;
+      const result = await addCarsCollection.find({ user_id: userID }).toArray();  // whats on mongo db: what i am using here (mongo:here)
+      res.json(result);
+    });
+
+    app.patch('/add-car/:id', async (req, res) => {
+      const { id } = req.params;
+      const updatedData = req.body;
+      // console.log(updatedData);
+      const result = await addCarsCollection.updateOne(
+        { _id: new ObjectId(id) },
+        { $set: updatedData }
+      );
+      res.json(result);
+    });
 
 
     await client.db("admin").command({ ping: 1 });
