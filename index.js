@@ -59,16 +59,29 @@ async function run() {
       res.json(result);
     });
 
-    app.delete('/cars/:id', async(req,res)=>{
+    app.delete('/cars/:id', async (req, res) => {
       const { id } = req.params;
-      const result = await carsCollection.deleteOne({_id: new ObjectId(id)});
+      const result = await carsCollection.deleteOne({ _id: new ObjectId(id) });
       res.json(result);
     })
 
-    app.post('/booking',async(req,res)=>{
+    app.post("/booking", async (req, res) => {
       const bookingData = req.body;
       const result = await bookingCollection.insertOne(bookingData);
+      await carCollection.updateOne(
+        { _id: new ObjectId(bookingData.car_id) },
+        {
+          $inc: {
+            booking_count: 1,
+          },
+        }
+      );
+      res.json(result);
+    });
 
+    app.get('/booking/:userID', async (req, res) => {
+      const { userID } = req.params;
+      const result = await bookingCollection.find({ user_id: userID }).toArray();  // whats on mongo db: what i am using here (mongo:here)
       res.json(result);
     })
 
