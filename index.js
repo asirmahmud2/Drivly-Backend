@@ -28,11 +28,11 @@ const client = new MongoClient(uri, {
   },
 });
 
-const  JWKS = createRemoteJWKSet(
+const JWKS = createRemoteJWKSet(
   new URL(`${process.env.BASE_URL}/api/auth/jwks`)
 )
 
-const verifyToken = async(req, res, next) => {
+const verifyToken = async (req, res, next) => {
   const header = req.headers.authorization;
   if (!header) {
     return res.status(401).json({ message: "Unauthorized" })
@@ -41,11 +41,11 @@ const verifyToken = async(req, res, next) => {
   if (!token) {
     return res.status(401).json({ message: "Unauthorized" })
   }
-  try{
+  try {
     const { payload } = await jwtVerify(token, JWKS)
     console.log(payload);
     next()
-  }catch{
+  } catch {
     return res.status(403).json({ message: "Forbidden" })
   }
 }
@@ -60,7 +60,7 @@ async function run() {
     const bookingCollection = database.collection("bookings");
     const addCarsCollection = database.collection("AddCar");
 
-    app.post("/car", verifyToken,async (req, res) => {
+    app.post("/car", verifyToken, async (req, res) => {
       const car = req.body;
       const _id = new ObjectId();
       car._id = _id;
@@ -85,7 +85,7 @@ async function run() {
       res.json(car);
     });
 
-    app.patch("/cars/:id",verifyToken, async (req, res) => {
+    app.patch("/cars/:id", verifyToken, async (req, res) => {
       const { id } = req.params;
       const updatedData = req.body;
       delete updatedData.booking_count;
@@ -102,7 +102,7 @@ async function run() {
       res.json(result);
     });
 
-    app.delete("/cars/:id", verifyToken,async (req, res) => {
+    app.delete("/cars/:id", verifyToken, async (req, res) => {
       const { id } = req.params;
       const result = await carsCollection.deleteOne({
         _id: new ObjectId(id),
@@ -114,7 +114,7 @@ async function run() {
       res.json(result);
     });
 
-    app.post("/booking", verifyToken,async (req, res) => {
+    app.post("/booking", verifyToken, async (req, res) => {
       const bookingData = req.body;
       const result = await bookingCollection.insertOne(bookingData);
       await carsCollection.updateOne(
@@ -143,7 +143,7 @@ async function run() {
       res.json(result);
     });
 
-    app.delete("/booking/:id",verifyToken, async (req, res) => {
+    app.delete("/booking/:id", verifyToken, async (req, res) => {
       const { id } = req.params;
       const booking = await bookingCollection.findOne({ _id: new ObjectId(id), });
       const result = await bookingCollection.deleteOne({ _id: new ObjectId(id), });
@@ -169,10 +169,15 @@ async function run() {
       res.json(result);
     });
 
-    app.get("/add-car/:userID", verifyToken,async (req, res) => {
+    app.get("/add-car/:userID", verifyToken, async (req, res) => {
       const { userID } = req.params;
       const result = await addCarsCollection.find({ user_id: userID }).toArray();
 
+      res.json(result);
+    });
+
+    app.get('/featured', async (req, res) => {
+      const result = await carsCollection.find().limit(6).toArray();
       res.json(result);
     });
 
